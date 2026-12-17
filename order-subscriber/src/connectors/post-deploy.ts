@@ -14,10 +14,12 @@ const run = async (): Promise<void> => {
   const { gcpTopicName, gcpProjectId } = config;
 
   if (!gcpTopicName || !gcpProjectId) {
-    throw new Error(
-      'CONNECT_GCP_TOPIC_NAME and CONNECT_GCP_PROJECT_ID are required. commercetools Connect injects ' +
-        'them for an applicationType: event app; set them in .env for local runs.',
+    // AWS Connect regions inject no GCP Pub/Sub topic. Skip instead of failing the whole
+    // deployment; the processor (payments) does not depend on this subscription.
+    process.stderr.write(
+      'CONNECT_GCP_TOPIC_NAME / CONNECT_GCP_PROJECT_ID not set (non-GCP region): skipping OrderCreated subscription.\n',
     );
+    return;
   }
 
   await deleteOwnSubscription(gcpTopicName);
